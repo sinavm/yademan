@@ -68,6 +68,18 @@ class CommunitySubmissionTests(unittest.TestCase):
             with self.assertRaises(ValidationError):
                 load_json(path)
 
+    def test_nested_private_fields_are_rejected(self):
+        record = valid_record()
+        record["sources"] = [{"title": "Source", "url": "https://example.org", "email": "private"}]
+        with self.assertRaises(ValidationError):
+            validate_record(Path("sample-person.json"), record)
+
+    def test_nested_unknown_fields_are_rejected(self):
+        record = valid_record()
+        record["life_dates"]["extra"] = "value"
+        with self.assertRaises(ValidationError):
+            validate_record(Path("sample-person.json"), record)
+
     def test_valid_directory_passes(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
