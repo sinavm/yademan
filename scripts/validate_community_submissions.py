@@ -51,13 +51,28 @@ def validate_url(value, field):
         raise ValidationError(field + " must be an HTTPS URL")
 
 
+def reject_private_fields(value):
+    if isinstance(value, dict):
+        if DISALLOWED_KEYS.intersection(value):
+            raise ValidationError("private fields are not allowed")
+        for nested in value.values():
+            reject_private_fields(nested)
+    elif isinstance(value, list):
+        for nested in value:
+            reject_private_fields(nested)
+
+
+def reject_unknown_fields(value, allowed, field):
+    unknown = set(value).difference(allowed)
+    if unknown:
+        raise ValidationError(field + " contains unknown fields")
+
+
 def validate_record(path, record):
     if not isinstance(record, dict):
         raise ValidationError("record must be a JSON object")
 
-    forbidden = DISALLOWED_KEYS.intersection(record)
-    if forbidden:
-        raise ValidationError("private fields are not allowed")
+    reject_private_fields(record)
 
     required = {
         "record_id",
@@ -106,6 +121,7 @@ def validate_record(path, record):
     for source in sources:
         if not isinstance(source, dict):
             raise ValidationError("each source must be an object")
+        reject_unknown_fields(source, {"title", "url"}, "source")
         if not isinstance(source.get("title"), str) or not source["title"].strip():
             raise ValidationError("each source requires a title")
         validate_url(source.get("url"), "source URL")
@@ -114,6 +130,7 @@ def validate_record(path, record):
     if image is not None:
         if not isinstance(image, dict):
             raise ValidationError("image must be null or an object")
+        reject_unknown_fields(image, {"url", "rights_basis", "attribution"}, "image")
         validate_url(image.get("url"), "image URL")
         if not isinstance(image.get("rights_basis"), str) or len(image["rights_basis"].strip()) < 12:
             raise ValidationError("image requires a clear rights basis")
@@ -123,6 +140,7 @@ def validate_record(path, record):
     dates = record.get("life_dates", {})
     if not isinstance(dates, dict):
         raise ValidationError("life_dates must be an object")
+    reject_unknown_fields(dates, {"birth", "death"}, "life_dates")
     for key in ("birth", "death"):
         value = dates.get(key, "")
         if not isinstance(value, str) or len(value) > 40:
