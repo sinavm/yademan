@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Yademan Community Memorial Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "person_name",
+    "story_basis",
+    "short_bio",
+    "story",
+    "sources",
+    "image",
+    "consent_confirmed",
+    "rights_confirmed",
+    "review_status"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 80
+    },
+    "person_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 160
+    },
+    "story_basis": {
+      "enum": ["personal_memory", "documented_sources", "mixed"]
+    },
+    "short_bio": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 600
+    },
+    "story": {
+      "type": "string",
+      "minLength": 30,
+      "maxLength": 12000
+    },
+    "life_dates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "birth": {"type": "string", "maxLength": 40},
+        "death": {"type": "string", "maxLength": 40}
+      }
+    },
+    "location": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "url"],
+        "properties": {
+          "title": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "format": "uri", "pattern": "^https://"}
+        }
+      }
+    },
+    "image": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "rights_basis"],
+          "properties": {
+            "url": {"type": "string", "format": "uri", "pattern": "^https://"},
+            "rights_basis": {"type": "string", "minLength": 12},
+            "attribution": {"type": "string"}
+          }
+        }
+      ]
+    },
+    "consent_confirmed": {"const": true},
+    "rights_confirmed": {"const": true},
+    "review_status": {"const": "pending"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"story_basis": {"enum": ["documented_sources", "mixed"]}}},
+      "then": {"properties": {"sources": {"minItems": 1}}}
+    }
+  ]
+}

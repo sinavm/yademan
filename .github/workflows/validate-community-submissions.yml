@@ -1,0 +1,33 @@
+name: Validate community submissions
+
+on:
+  pull_request:
+    paths:
+      - "data/community/submissions/**"
+      - "scripts/validate_community_submissions.py"
+      - "tests/test_community_submissions.py"
+      - ".github/workflows/validate-community-submissions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: community-submissions-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Validate submitted records
+        run: python3 scripts/validate_community_submissions.py
+      - name: Run validator tests
+        run: python3 -m unittest discover -s tests -p 'test_community_submissions.py'

@@ -1,0 +1,17 @@
+{
+  "record_id": "sample-person",
+  "person_name": "نام و نام خانوادگی",
+  "story_basis": "personal_memory",
+  "short_bio": "شرح کوتاه زندگی در چند جمله",
+  "story": "روایت زندگی و خاطره‌ها را با احترام و بدون اطلاعات خصوصی غیرضروری بنویسید.",
+  "life_dates": {
+    "birth": "",
+    "death": ""
+  },
+  "location": "",
+  "sources": [],
+  "image": null,
+  "consent_confirmed": false,
+  "rights_confirmed": false,
+  "review_status": "pending"
+}
